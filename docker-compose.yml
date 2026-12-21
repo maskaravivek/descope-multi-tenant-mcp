@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16.11
+    environment:
+      POSTGRES_DB: invoicehub
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"   # 5433 on the host so it doesn't clash with a local Postgres
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d invoicehub"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
