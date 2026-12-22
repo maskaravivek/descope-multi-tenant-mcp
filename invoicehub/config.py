@@ -19,7 +19,7 @@ class Settings:
             descope_config_url=os.environ["DESCOPE_CONFIG_URL"],
             # Public URL of this server, without the /mcp path.
             server_url=os.environ.get("SERVER_URL", "http://localhost:8000"),
-            # Connect as the non-owner app role so row-level security applies.
+            # Connect as the app role, not the table owner.
             database_url=os.environ.get(
                 "DATABASE_URL",
                 "postgresql://invoicehub_app:invoicehub_app@localhost:5433/invoicehub",

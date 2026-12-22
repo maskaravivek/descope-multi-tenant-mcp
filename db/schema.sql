@@ -1,14 +1,4 @@
--- InvoiceHub schema.
---
--- Every row carries the Descope tenant ID it belongs to. The MCP server takes
--- that ID from the `dct` claim of the verified access token, never from tool
--- arguments or request headers.
---
--- Isolation is enforced twice:
---   1. Every query the server runs has an explicit `WHERE tenant_id = %s`.
---   2. Row-level security (RLS) on the table checks `app.tenant_id`, which the
---      server sets per transaction. A forgotten WHERE clause therefore returns
---      nothing instead of another tenant's rows.
+-- InvoiceHub schema. Every row carries the ID of the tenant it belongs to.
 
 CREATE TABLE IF NOT EXISTS invoices (
     id            BIGSERIAL PRIMARY KEY,
@@ -28,8 +18,7 @@ CREATE TABLE IF NOT EXISTS invoices (
 
 CREATE INDEX IF NOT EXISTS invoices_tenant_idx ON invoices (tenant_id, issued_on DESC);
 
--- The server connects as this role. It is not the table owner and not a
--- superuser, so RLS applies to it.
+-- The server connects as this role. It is not the table owner or a superuser.
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'invoicehub_app') THEN
@@ -40,11 +29,3 @@ $$;
 
 GRANT SELECT, INSERT ON invoices TO invoicehub_app;
 GRANT USAGE, SELECT ON SEQUENCE invoices_id_seq TO invoicehub_app;
-
-ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
-ALTER TABLE invoices FORCE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS tenant_isolation ON invoices;
-CREATE POLICY tenant_isolation ON invoices
-    USING (tenant_id = current_setting('app.tenant_id', true))
-    WITH CHECK (tenant_id = current_setting('app.tenant_id', true));

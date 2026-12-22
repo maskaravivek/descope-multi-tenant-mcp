@@ -1,10 +1,5 @@
-"""Tenant-scoped data access.
+"""Data access. Every function takes the tenant ID as its first argument."""
 
-Every function takes the tenant ID as its first argument and uses it twice:
-in the WHERE clause, and as the `app.tenant_id` setting that the row-level
-security policy checks (see db/schema.sql). Neither function accepts a
-tenant from anywhere else.
-"""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -35,16 +30,11 @@ async def close_pool() -> None:
 
 @asynccontextmanager
 async def tenant_tx(tenant_id: str) -> AsyncIterator[AsyncConnection]:
-    """A transaction in which RLS only exposes `tenant_id`'s rows."""
+    """A transaction for one tenant's queries."""
     if _pool is None:
         raise RuntimeError("Database pool is not open")
     async with _pool.connection() as conn:
         async with conn.transaction():
-            # `true` = local to this transaction, so the setting never leaks to
-            # the next request that reuses this pooled connection.
-            await conn.execute(
-                "SELECT set_config('app.tenant_id', %s, true)", (tenant_id,)
-            )
             yield conn
 
 
