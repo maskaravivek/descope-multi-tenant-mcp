@@ -14,6 +14,7 @@ InvoiceHub is an MCP server built with [FastMCP](https://gofastmcp.com) and Post
 | `invoicehub/db.py` | Connection pool and queries |
 | `invoicehub/config.py` | Settings and the OAuth scope names used in the tutorial |
 | `db/schema.sql`, `db/seed.py` | The `invoices` table and demo data |
+| `descope/mcp-tenant-consent.json` | The Descope consent flow you import in the tutorial |
 | `tests/` | Isolation tests for the finished server. Most of them fail until you complete the tutorial. |
 
 ## Prerequisites
