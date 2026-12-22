@@ -67,7 +67,7 @@ Carol belongs to both tenants and picks one on the consent screen. The selected 
 3. **Project → OIDC**: enable **DCR**, set the Dynamic Registration Template to `Default`.
 4. **JWT template**: create a User JWT template with **Set active tenant claim automatically** on (adds `dct`).
 5. **MCP Server**: audience `http://localhost:8000/mcp`, scopes `invoices:read`, `invoices:write`, `reports:read`.
-6. **Consent flow**: start from *Inbound apps – user tenant consent* and add a mandatory **Switch Tenant** component to both consent screens.
+6. **Consent flow**: in Build → Flows, click **Import** and select `descope/mcp-tenant-consent.json`. Users pick an organization on its own screen before the consent screen.
 7. **Dynamic Registration Template → Default**: consent flow = your flow; Session Management → Custom → User JWT = your template.
 8. **Access Policy**: one rule per tenant, condition `user.selectedTenantId = <tenant>`, grant type **User access**, allowed scopes per tenant. The Default rule becomes Block.
 
